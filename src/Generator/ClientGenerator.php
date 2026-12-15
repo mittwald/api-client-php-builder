@@ -32,6 +32,12 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 
 class ClientGenerator
 {
+    /**
+     * The operation keys of a path item. `query` is the operation of the HTTP method QUERY (RFC 10008), added with
+     * OpenAPI 3.2. In a 3.0 spec the gateway documents such routes as the extension `x-query`, which is skipped.
+     */
+    private const array OPERATION_KEYS = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"];
+
     private SchemaToClass $classBuilder;
     private WriterInterface $writer;
     private SchemaReferenceLookup $requestReferenceLookup;
@@ -463,7 +469,12 @@ class ClientGenerator
         $operations = [];
         foreach ($this->context->schema["paths"] as $path => $pathOperations) {
             foreach ($pathOperations as $method => $operationData) {
-                if (in_array($tag, $operationData["tags"]) && isset($operationData["operationId"])) {
+                // A path item also holds `parameters`, `summary`, extensions such as `x-query` and so on.
+                if (!in_array($method, self::OPERATION_KEYS, true)) {
+                    continue;
+                }
+
+                if (in_array($tag, $operationData["tags"] ?? []) && isset($operationData["operationId"])) {
                     $operations[] = [$path, $method, $operationData];
                 }
             }

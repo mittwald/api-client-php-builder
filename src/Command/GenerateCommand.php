@@ -4,6 +4,7 @@ namespace Mittwald\ApiToolsPHP\Command;
 
 use Mittwald\ApiToolsPHP\Generator\Context;
 use Mittwald\ApiToolsPHP\Generator\GeneratorFactory;
+use Mittwald\ApiToolsPHP\Generator\OpenAPI32Downgrader;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -26,6 +27,7 @@ class GenerateCommand extends Command
         $output->writeln("Generating PHP classes from schema {$schemaURL} to {$outputPath}.");
 
         $schema = json_decode(file_get_contents($schemaURL), associative: true);
+        $schema = OpenAPI32Downgrader::downgradeDocument($schema);
 
         $generator = GeneratorFactory::build(new Context($outputPath, $schema));
         $generator->generateComponents();
