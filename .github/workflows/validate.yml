@@ -23,7 +23,7 @@ jobs:
         with:
           repository: 'mittwald/api-client-php'
           path: '.work'
-          token: ${{ secrets.MACHINE_USER_TOKEN }}
+          token: ${{ secrets.MACHINE_USER_TOKEN || github.token }}
           fetch-tags: true
 
       - name: Run generator tests
