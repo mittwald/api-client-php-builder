@@ -40,6 +40,7 @@ cd .work && composer format && composer check && composer test
    - `ComponentGenerator` turns each entry in `components.schemas` into a PHP class using the `helmich/schema2class` library. Inline `items` and inline `oneOf` alternatives get their own classes (`FooItem`, `FooAlternative1`, ...).
    - `ClientGenerator` emits one client per OpenAPI **tag**: an interface (`FooClient`) plus implementation (`FooClientImpl`) with a method per operation, built with `laminas-code` generators. `sanitizeOutput()` regex-patches laminas-code quirks in the generated source. Tags without operations are skipped.
    - `ClientFactoryGenerator` emits the factory exposing all generated clients.
+   - An OpenAPI 3.2 spec (served by the gateway on `?openapiVersion=3.2`) is first translated back to the 3.0 schema form by `OpenAPI32Downgrader` (`GenerateCommand`), because schema2class only understands `nullable: true`, not `type` lists with `"null"` or `anyOf` with `{type: "null"}`. Generating from 3.0 and from 3.2 yields the same classes. `ClientGenerator::OPERATION_KEYS` includes `query` (HTTP method QUERY, RFC 10008); Guzzle upper-cases the method.
 3. `SchemaReferenceLookup` resolves `$ref`s and `oneOf` unions across the schema so generated classes reference each other correctly.
 
 ### Naming
