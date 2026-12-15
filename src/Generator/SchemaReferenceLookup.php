@@ -46,6 +46,18 @@ class SchemaReferenceLookup implements ReferenceLookup
         return true;
     }
 
+    /**
+     * Map components ({type: object, additionalProperties: {$ref: ...}}, without
+     * own properties) get no class; ComponentGenerator skips them.
+     */
+    private static function isMapOfReferences(array $schema): bool
+    {
+        return isset($schema["additionalProperties"]["\$ref"])
+            && !isset($schema["properties"])
+            && !isset($schema["allOf"])
+            && (!isset($schema["type"]) || $schema["type"] === "object");
+    }
+
     private function buildUnionType(string $fqcn, array $types): ReferencedType
     {
         /** @var ReferencedType[] $innerRefs */
@@ -100,6 +112,7 @@ class SchemaReferenceLookup implements ReferenceLookup
             isset($schema["items"]) => new ReferencedTypeList($this->buildTypeReference($fqcn . "Item", $schema["items"])),
             isset($schema["type"]) && $schema["type"] === "string" => new ReferencedString(),
             isset($schema["oneOf"]) => $this->buildUnionType($fqcn, $schema["oneOf"]),
+            self::isMapOfReferences($schema) => new ReferencedTypeMap($this->lookupReference($schema["additionalProperties"]["\$ref"])),
             default => new ReferencedTypeClass($fqcn),
         };
     }
