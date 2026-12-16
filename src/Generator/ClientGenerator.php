@@ -4,6 +4,7 @@ namespace Mittwald\ApiToolsPHP\Generator;
 
 use Helmich\Schema2Class\Generator\GeneratorRequest;
 use Helmich\Schema2Class\Generator\MatchGenerator;
+use Helmich\Schema2Class\Generator\Nullability;
 use Helmich\Schema2Class\Generator\Property\NestedObjectProperty;
 use Helmich\Schema2Class\Generator\Property\ObjectArrayProperty;
 use Helmich\Schema2Class\Generator\Property\ReferenceArrayProperty;
@@ -203,7 +204,9 @@ class ClientGenerator
 
         $bodySchema = $operationData["requestBody"]["content"]["application/json"]["schema"] ?? null;
         if ($bodySchema !== null) {
-            if (isset($bodySchema["type"]) && $bodySchema["type"] === "array") {
+            // getBody() may return null for a nullable body; toJson() handles that.
+            $isArrayBody = (Nullability::withoutNull($bodySchema)["type"] ?? null) === "array";
+            if ($isArrayBody || Nullability::isNullable($bodySchema)) {
                 $buildRequestOptionsBody .= "    'json' => \$this->toJson()['body'],\n";
             } else {
                 $buildRequestOptionsBody .= "    'json' => \$this->getBody()->toJson(),\n";
@@ -360,7 +363,8 @@ class ClientGenerator
                 ->withAdditionalProperty($httpResponseProperty)
                 ->withAdditionalInterface("\\Mittwald\\ApiClient\\Client\\ResponseContainer");
 
-            if (!NestedObjectProperty::canHandleSchema($responseSchema) && !ReferenceProperty::canHandleSchema($responseSchema) && !ReferenceArrayProperty::canHandleSchema($responseSchema) && !ObjectArrayProperty::canHandleSchema($responseSchema)) {
+            $nonNullResponseSchema = Nullability::withoutNull($responseSchema);
+            if (!NestedObjectProperty::canHandleSchema($nonNullResponseSchema) && !ReferenceProperty::canHandleSchema($nonNullResponseSchema) && !ReferenceArrayProperty::canHandleSchema($nonNullResponseSchema) && !ObjectArrayProperty::canHandleSchema($nonNullResponseSchema)) {
                 $responseTypes[] = new OperationResponse(
                     type: "\\Mittwald\\ApiClient\\Client\\UntypedResponse",
                     statusCode: $statusCode,

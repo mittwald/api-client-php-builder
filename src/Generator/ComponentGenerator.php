@@ -3,6 +3,7 @@ namespace Mittwald\ApiToolsPHP\Generator;
 
 use Helmich\Schema2Class\Generator\GeneratorRequest;
 use Helmich\Schema2Class\Generator\Hook\ClassCreatedHook;
+use Helmich\Schema2Class\Generator\Nullability;
 use Helmich\Schema2Class\Generator\SchemaToClassFactory;
 use Helmich\Schema2Class\Spec\SpecificationOptions;
 use Helmich\Schema2Class\Spec\ValidatedSpecificationFilesItem;
@@ -48,6 +49,11 @@ class ComponentGenerator
 
     public function generate(string $baseNamespace, array $component, string $componentName): void
     {
+        // Classes describe the non-null values only; whether null is allowed is
+        // up to the properties using them. This also turns `type: [X, "null"]`
+        // into `type: X` and `anyOf: [X, {type: "null"}]` into X.
+        $component = Nullability::withoutNull($component);
+
         // Special treatment for inlined item types
         if (isset($component["items"])) {
             $this->generate($baseNamespace, $component["items"], $componentName . "Item");

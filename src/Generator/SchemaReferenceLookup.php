@@ -2,6 +2,7 @@
 
 namespace Mittwald\ApiToolsPHP\Generator;
 
+use Helmich\Schema2Class\Generator\Nullability;
 use Helmich\Schema2Class\Generator\ReferencedType;
 use Helmich\Schema2Class\Generator\ReferencedTypeClass;
 use Helmich\Schema2Class\Generator\ReferencedTypeEnum;
@@ -105,6 +106,10 @@ class SchemaReferenceLookup implements ReferenceLookup
 
     private function buildTypeReference(string $fqcn, array $schema): ReferencedType
     {
+        // The referenced type describes the non-null values only (in line with
+        // ComponentGenerator, which generates classes from the same schema).
+        $schema = Nullability::withoutNull($schema);
+
         return match (true) {
             isset($schema["enum"]) => $this->buildEnumReference($fqcn, $schema),
             isset($schema["items"]["\$ref"]) => new ReferencedTypeList($this->lookupReference($schema["items"]["\$ref"])),
