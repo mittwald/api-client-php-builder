@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ce43f13690df4352963167fe8fda647a",
+    "content-hash": "fbc5323cdb65fbf87a40fa40d2aeacbc",
     "packages": [
         {
             "name": "composer/semver",
@@ -85,16 +85,16 @@
         },
         {
             "name": "helmich/schema2class",
-            "version": "v4.0.1",
+            "version": "v4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/martin-helmich/php-schema2class.git",
-                "reference": "eb157f2dba4acf26a9f55a38d5b360d2ed58d6ef"
+                "reference": "d73477d9694e2e18745bdd9265572cab1326a22a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/martin-helmich/php-schema2class/zipball/eb157f2dba4acf26a9f55a38d5b360d2ed58d6ef",
-                "reference": "eb157f2dba4acf26a9f55a38d5b360d2ed58d6ef",
+                "url": "https://api.github.com/repos/martin-helmich/php-schema2class/zipball/d73477d9694e2e18745bdd9265572cab1326a22a",
+                "reference": "d73477d9694e2e18745bdd9265572cab1326a22a",
                 "shasum": ""
             },
             "require": {
@@ -135,7 +135,7 @@
             "description": "Build PHP classes from JSON schema definitions",
             "support": {
                 "issues": "https://github.com/martin-helmich/php-schema2class/issues",
-                "source": "https://github.com/martin-helmich/php-schema2class/tree/v4.0.1"
+                "source": "https://github.com/martin-helmich/php-schema2class/tree/v4.1.0"
             },
             "funding": [
                 {
@@ -147,7 +147,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T12:58:47+00:00"
+            "time": "2026-12-17T08:58:54+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
