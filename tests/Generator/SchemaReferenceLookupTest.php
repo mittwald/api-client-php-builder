@@ -33,6 +33,16 @@ class SchemaReferenceLookupTest extends TestCase
                         "properties" => ["id" => ["type" => "string"]],
                         "additionalProperties" => ['$ref' => "#/components/schemas/de.mittwald.v1.foo.Bar"],
                     ],
+                    "de.mittwald.v1.foo.NullableString" => [
+                        "type" => ["string", "null"],
+                    ],
+                    "de.mittwald.v1.foo.NullableUnion" => [
+                        "oneOf" => [
+                            ['$ref' => "#/components/schemas/de.mittwald.v1.foo.Bar"],
+                            ["type" => "string"],
+                            ["type" => "null"],
+                        ],
+                    ],
                 ],
             ],
         ]);
@@ -56,5 +66,22 @@ class SchemaReferenceLookupTest extends TestCase
 
         assertThat($type, isInstanceOf(ReferencedTypeClass::class));
         assertThat($type->name(), equalTo("Mittwald\\ApiClient\\Generated\\V2\\Schemas\\Foo\\BarWithExtras"));
+    }
+
+    #[Test]
+    public function referenceToStringWithTypeListIsResolvedToString(): void
+    {
+        $type = $this->lookup->lookupReference("#/components/schemas/de.mittwald.v1.foo.NullableString");
+
+        assertThat($type, isInstanceOf(ReferencedString::class));
+    }
+
+    #[Test]
+    public function nullAlternativesAreIgnoredInUnions(): void
+    {
+        $type = $this->lookup->lookupReference("#/components/schemas/de.mittwald.v1.foo.NullableUnion");
+
+        assertThat($type, isInstanceOf(ReferencedUnion::class));
+        assertThat($type->name(), equalTo("Mittwald\\ApiClient\\Generated\\V2\\Schemas\\Foo\\Bar|string"));
     }
 }
